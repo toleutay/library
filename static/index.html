@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tutor — помощник в обучении</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo">AI</div>
+      <div>
+        <h1>AI Tutor</h1>
+        <p>Интеллектуальный помощник для решения задач</p>
+      </div>
+      <span class="status" id="status">Проверка...</span>
+    </header>
+
+    <section class="panel">
+      <h2>Решить задачу</h2>
+      <p class="muted">Введи условие задачи. Тьютор даст подсказку и поможет найти следующий шаг — без готового ответа.</p>
+      <textarea id="question" maxlength="3000"
+        placeholder="Например: Реши уравнение 2x + 5 = 17 и объясни каждый шаг."></textarea>
+      <div class="actions">
+        <span class="muted" id="counter">0 / 3000</span>
+        <button id="solveButton" onclick="solveTask()">Решить задачу</button>
+      </div>
+      <div id="error" class="error hidden"></div>
+    </section>
+
+    <section class="panel result-panel">
+      <h2>Подсказка</h2>
+      <div id="answer" class="answer muted">Здесь появится подсказка. Итоговое решение ты построишь самостоятельно.</div>
+    </section>
+
+    <section class="panel">
+      <div class="history-heading">
+        <div>
+          <h2>История задач</h2>
+          <p class="muted">Последние сохранённые решения</p>
+        </div>
+        <button class="secondary" onclick="loadHistory()">Обновить</button>
+      </div>
+      <div id="history" class="history-list">Загрузка истории...</div>
+    </section>
+    <footer>AI Tutor · Учись понимать, а не просто получать ответы</footer>
+  </main>
+
+<script>
+const questionInput = document.getElementById("question");
+questionInput.addEventListener("input", () => {
+  document.getElementById("counter").textContent =
+    `${questionInput.value.length} / 3000`;
+});
+
+async function checkStatus() {
+  try {
+    const response = await fetch("/health");
+    const data = await response.json();
+    document.getElementById("status").textContent =
+      data.status === "ok" ? "Сервис работает" : "Проблема";
+  } catch {
+    document.getElementById("status").textContent = "Нет соединения";
+  }
+}
+
+async function solveTask() {
+  const question = questionInput.value.trim();
+  const button = document.getElementById("solveButton");
+  const error = document.getElementById("error");
+  const answer = document.getElementById("answer");
+  error.classList.add("hidden");
+
+  if (question.length < 3) {
+    error.textContent = "Введи условие задачи (минимум 3 символа).";
+    error.classList.remove("hidden");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Думаю...";
+  answer.textContent = "AI анализирует задачу. Подожди...";
+  answer.classList.add("muted");
+
+  try {
+    const response = await fetch("/api/solve", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Не удалось получить подсказку.");
+
+    answer.textContent = data.answer;
+    answer.classList.remove("muted");
+    await loadHistory();
+  } catch (e) {
+    answer.textContent = "Подсказка пока не получена.";
+    error.textContent = e.message;
+    error.classList.remove("hidden");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Получить подсказку";
+  }
+}
+
+async function loadHistory() {
+  const container = document.getElementById("history");
+  try {
+    const response = await fetch("/api/history?limit=30");
+    const items = await response.json();
+    if (!items.length) {
+      container.textContent = "История пока пуста.";
+      return;
+    }
+    container.innerHTML = "";
+    for (const item of items) {
+      const card = document.createElement("article");
+      card.className = "history-item";
+      const title = document.createElement("strong");
+      title.textContent = `Задача №${item.id}: ${item.question}`;
+      const date = document.createElement("small");
+      date.textContent = item.created_at;
+      const preview = document.createElement("p");
+      preview.textContent = item.answer.slice(0, 220) + (item.answer.length > 220 ? "…" : "");
+      card.append(title, date, preview);
+      container.append(card);
+    }
+  } catch {
+    container.textContent = "Не удалось загрузить историю.";
+  }
+}
+
+checkStatus();
+loadHistory();
+</script>
+</body>
+</html>
