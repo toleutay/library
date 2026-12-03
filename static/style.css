@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f3f5fa; color: #172033;
+  font-family: Arial, sans-serif; line-height: 1.5;
+}
+.container { width: min(900px, calc(100% - 32px)); margin: 36px auto; }
+.header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.logo {
+  width: 54px; height: 54px; border-radius: 16px; display: grid;
+  place-items: center; background: #3659d9; color: white;
+  font-size: 22px; font-weight: bold;
+}
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 2px; font-size: 27px; }
+h2 { margin-bottom: 8px; font-size: 20px; }
+.header p, .muted { color: #68738a; }
+.header p { margin-bottom: 0; }
+.status { margin-left: auto; color: #23834e; font-size: 13px; }
+.panel {
+  background: white; border: 1px solid #e3e7f0; border-radius: 16px;
+  padding: 24px; margin-bottom: 18px; box-shadow: 0 5px 20px #1c2b4a0a;
+}
+textarea {
+  width: 100%; min-height: 130px; resize: vertical; padding: 14px;
+  border: 1px solid #cfd6e5; border-radius: 10px; font: inherit; outline: none;
+}
+textarea:focus { border-color: #3659d9; }
+.actions, .history-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.actions { margin-top: 12px; }
+button {
+  border: 0; border-radius: 9px; padding: 12px 18px; background: #3659d9;
+  color: white; font-weight: bold; cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: wait; }
+button.secondary { background: #e9edfb; color: #2947b4; }
+.answer { white-space: pre-wrap; min-height: 55px; }
+.error { margin-top: 14px; color: #b42318; background: #fff0ef; padding: 12px; border-radius: 8px; }
+.hidden { display: none; }
+.history-item { border-top: 1px solid #edf0f5; padding: 14px 0; }
+.history-item strong { display: block; overflow-wrap: anywhere; }
+.history-item small { color: #8791a4; }
+.history-item p { margin: 8px 0 0; color: #536078; white-space: pre-wrap; }
+footer { text-align: center; color: #8791a4; font-size: 13px; padding: 12px; }
+@media (max-width: 600px) {
+  .header { align-items: flex-start; flex-wrap: wrap; }
+  .status { margin-left: 0; width: 100%; }
+  .panel { padding: 18px; }
+}
